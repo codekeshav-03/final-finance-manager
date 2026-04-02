@@ -1,6 +1,9 @@
 import { createClient } from '@libsql/client';
 
-if (!process.env.TURSO_DATABASE_URL || !process.env.TURSO_AUTH_TOKEN) {
+const dbUrl = (process.env.TURSO_DATABASE_URL || '').trim();
+const dbToken = (process.env.TURSO_AUTH_TOKEN || '').trim();
+
+if (!dbUrl || !dbToken) {
   throw new Error(
     'Missing TURSO_DATABASE_URL or TURSO_AUTH_TOKEN environment variables.\n' +
     'Create a .env file with these values from your Turso dashboard.'
@@ -8,8 +11,8 @@ if (!process.env.TURSO_DATABASE_URL || !process.env.TURSO_AUTH_TOKEN) {
 }
 
 const db = createClient({
-  url: process.env.TURSO_DATABASE_URL,
-  authToken: process.env.TURSO_AUTH_TOKEN,
+  url: dbUrl,
+  authToken: dbToken,
 });
 
 export async function initDb() {

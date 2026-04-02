@@ -10,15 +10,19 @@ const port = 3001;
 app.use(cors());
 app.use(express.json());
 
-// Initialize DB tables on startup
-initDb().catch((err) => {
-  console.error('Failed to initialize database:', err);
-  process.exit(1);
-});
+// Initialize DB tables lazily on first request
+let dbInitialized = false;
+async function ensureDb() {
+  if (!dbInitialized) {
+    await initDb();
+    dbInitialized = true;
+  }
+}
 
 // --- Auth Routes ---
 
 app.post('/api/auth/signup', async (req, res) => {
+  await ensureDb();
   const { name, email, password } = req.body;
   if (!name || !email || !password) return res.status(400).json({ error: 'Missing fields' });
 
@@ -44,6 +48,7 @@ app.post('/api/auth/signup', async (req, res) => {
 });
 
 app.post('/api/auth/login', async (req, res) => {
+  await ensureDb();
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
 
